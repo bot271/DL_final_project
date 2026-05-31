@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>final_report</title>
+  <title>From Tool-Augmented Language Models to Deliberate Reasoning</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -174,6 +174,10 @@
   type="text/javascript"></script>
 </head>
 <body>
+<header id="title-block-header">
+<h1 class="title">From Tool-Augmented Language Models to Deliberate
+Reasoning</h1>
+</header>
 <h1
 id="from-tool-augmented-language-models-to-deliberate-reasoning-a-mathematical-perspective-on-ai-agent-architectures">From
 Tool-Augmented Language Models to Deliberate Reasoning: A Mathematical
@@ -305,6 +309,14 @@ tokens:</p>
 <p><span class="math display">\[c_i^* = \arg\max_{c \in
 \text{Candidates}} \left[\mathcal{L}_i^- -
 \mathcal{L}_i(\text{concat}(c, r_c))\right]\]</span></p>
+<p>This connects to the <em>expected improvement</em> acquisition
+function in Bayesian optimization – the tool call that maximizes
+expected loss reduction is selected. It also relates to <em>curriculum
+learning</em> (Bengio et al.): the filtered dataset <span
+class="math inline">\(\mathcal{C}^*\)</span> presents the model with
+examples where tools are genuinely informative, effectively teaching a
+curriculum of tool-use competence rather than flooding it with unhelpful
+API calls.</p>
 <h3 id="fine-tuning-objective">2.3 Fine-Tuning Objective</h3>
 <p>After filtering, the remaining API calls are interleaved with the
 original texts to form an augmented dataset <span
@@ -340,6 +352,11 @@ use, while at 775M and above, Toolformer significantly outperforms the
 base model. This suggests that tool use is an <em>emergent
 capability</em> that requires sufficient model capacity to coordinate
 between generation and external computation.</p>
+<p><strong>Since publication:</strong> Tool use has evolved into a
+central capability of modern agentic systems, with subsequent work
+(Gorilla, ToolLLM) scaling to thousands of APIs, and contemporary models
+achieving reliable tool chaining – addressing Toolformer’s primary
+architectural limitation.</p>
 <h3 id="limitations">2.5 Limitations</h3>
 <p>Despite its successes, Toolformer has several structural
 limitations:</p>
@@ -502,6 +519,15 @@ costs approximately $0.74 per case (at GPT-4 API pricing), compared to
 $0.0047 for a single CoT. However, ToT achieves 74% success vs. CoT’s
 4%, meaning the cost per <em>solved</em> instance is actually lower for
 ToT.</p>
+<p><strong>Connection to classic ideas:</strong> ToT-BFS generalizes
+<em>beam search</em> – the standard decoding strategy in neural machine
+translation – from token-level to thought-level. Instead of keeping the
+top-<span class="math inline">\(b\)</span> token sequences, it keeps the
+top-<span class="math inline">\(b\)</span> reasoning paths. The
+evaluator <span class="math inline">\(V\)</span> plays the role of a
+<em>value function</em> in reinforcement learning (predicting expected
+future reward from a state) and a <em>heuristic function</em> in A*
+search (estimating distance to the goal).</p>
 <h3 id="dual-process-theory-connection">3.5 Dual-Process Theory
 Connection</h3>
 <p>ToT draws on the dual-process theory of human cognition (Kahneman,
@@ -535,6 +561,21 @@ vs. 21/100.</li>
 vs. CoT’s 1%. Without backtracking, this drops to 5%, confirming that
 the ability to revise decisions is essential.</li>
 </ul>
+<p><strong>Since publication:</strong> The Tree of Thoughts framework
+has inspired a family of search-based reasoning methods – Graph of
+Thoughts generalizes the tree to a DAG for merging and revisiting ideas,
+and LLM-as-a-Judge evaluation pipelines now use the same self-evaluation
+principle at scale. The core insight – that deliberate search over
+reasoning paths systematically outperforms single-path generation – has
+become standard in modern agent architectures.</p>
+<p><strong>Limitations:</strong> ToT’s primary cost is computational: it
+requires 5-100x more LM calls than single-path methods, making it
+expensive for production use. The state evaluator <span
+class="math inline">\(V\)</span> is imperfect – on Mini Crosswords,
+GPT-4 occasionally misclassifies valid but obscure words as
+“impossible,” causing premature pruning. And ToT operates entirely in
+thought space without the ability to execute code or interact with
+external environments.</p>
 <hr />
 <h2 id="swe-bench-evaluating-agent-capabilities-on-real-world-tasks">4.
 SWE-bench: Evaluating Agent Capabilities on Real-World Tasks</h2>
@@ -666,11 +707,25 @@ corroborating the “lost in the middle” phenomenon.</li>
 </ul>
 <p>This retrieval failure is catastrophic: if the relevant files are not
 in context, no amount of reasoning can produce the correct patch.</p>
+<p><strong>Connection to classic ideas:</strong> This is an instance of
+the <em>information bottleneck</em> principle (Tishby et al.): the model
+must compress thousands of files into a fixed context window of <span
+class="math inline">\(K\)</span> tokens while preserving the mutual
+information <span class="math inline">\(I(C_{\text{subset}}; P \mid
+I)\)</span> between the selected subset and the target patch. BM25
+approximates this with keyword matching, but a learned dense retrieval
+system could potentially preserve more task-relevant information per
+token.</p>
 <p><strong>The reasoning gap even with perfect retrieval.</strong> When
 given oracle file selection (the exact files edited by the gold patch),
 the best model (Claude 2) still resolves only 4.80%. This reveals that
 the bottleneck is not merely finding the right context – it is
 fundamentally about comprehension, reasoning, and code modification.</p>
+<p><strong>Since publication:</strong> The SWE-bench leaderboard has
+progressed – models like Claude 3.5 Sonnet have achieved ~10-20%
+resolution on the full benchmark and ~30%+ on SWE-bench Verified –
+demonstrating real progress while confirming that the benchmark remains
+far from solved.</p>
 <h3 id="connecting-back-what-would-it-take-to-solve-swe-bench">4.4
 Connecting Back: What Would It Take to Solve SWE-bench?</h3>
 <p>The earlier two papers suggest directions:</p>
@@ -698,6 +753,13 @@ state evaluation requires spawning a test runner, and the tree depth
 performance (9.39% with Claude 3 Opus given only the relevant lines)
 shows that even with perfect retrieval and focused context, the
 reasoning and generation capabilities remain the limiting factor.</p>
+<p><strong>Limitations:</strong> SWE-bench evaluates only Python
+repositories, limiting generalizability to other languages and
+ecosystems. The strict binary evaluation (resolved vs. not resolved)
+provides no signal about <em>partial</em> progress, making it hard to
+diagnose where models fail. And the benchmark captures only code editing
+– it does not test multi-modal reasoning (e.g., issues with embedded
+images, which appear in ~32% of matplotlib issues).</p>
 <hr />
 <h2 id="synthesis-future-directions">5. Synthesis &amp; Future
 Directions</h2>

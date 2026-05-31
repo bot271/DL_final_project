@@ -21,10 +21,12 @@ This is a deep learning course final project on AI Agents. The deliverable is a 
 ## Report Structure
 
 1. **Introduction** — LMs as single-path processes, three gaps, three papers
-2. **Toolformer** — Loss-based filtering: L^- - L^+ >= tau_f, scaling laws
-3. **Tree of Thoughts** — Tree search (S, E, G, V), BFS/DFS, complexity, dual-process theory
-4. **SWE-bench** — Task formalization, 3-stage pipeline, combinatorial hardness
+2. **Toolformer** — Loss-based filtering: L^- - L^+ >= tau_f, scaling laws, links to expected improvement & curriculum learning
+3. **Tree of Thoughts** — Tree search (S, E, G, V), BFS/DFS, complexity, dual-process theory, links to beam search & value functions
+4. **SWE-bench** — Task formalization, 3-stage pipeline, combinatorial hardness, links to information bottleneck
 5. **Synthesis** — Unifying Agent = (M, A, S, Pi) framework, 4 open math challenges
+
+Each section includes: SOTA updates (post-publication progress), limitation callouts, and connections to classic deep learning ideas.
 
 ## Writing Style
 

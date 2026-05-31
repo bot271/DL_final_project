@@ -72,6 +72,8 @@ This is a self-supervised criterion -- it requires no human annotation. The lang
 
 $$c_i^* = \arg\max_{c \in \text{Candidates}} \left[\mathcal{L}_i^- - \mathcal{L}_i(\text{concat}(c, r_c))\right]$$
 
+This connects to the *expected improvement* acquisition function in Bayesian optimization -- the tool call that maximizes expected loss reduction is selected. It also relates to *curriculum learning* (Bengio et al.): the filtered dataset $\mathcal{C}^*$ presents the model with examples where tools are genuinely informative, effectively teaching a curriculum of tool-use competence rather than flooding it with unhelpful API calls.
+
 ### 2.3 Fine-Tuning Objective
 
 After filtering, the remaining API calls are interleaved with the original texts to form an augmented dataset $\mathcal{C}^*$. The model is fine-tuned using the standard language modeling objective:
@@ -89,6 +91,8 @@ Toolformer (GPT-J, 6.7B) achieves dramatic improvements on tasks requiring exter
 - **Question answering:** 26.3 on Web Questions, approaching GPT-3's 29.0.
 
 A critical finding concerns scaling. Toolformer evaluates models at 125M, 355M, 775M, and 6.7B parameters. The ability to leverage tools **emerges discontinuously at approximately 775M parameters**: smaller models show negligible benefit from tool use, while at 775M and above, Toolformer significantly outperforms the base model. This suggests that tool use is an *emergent capability* that requires sufficient model capacity to coordinate between generation and external computation.
+
+**Since publication:** Tool use has evolved into a central capability of modern agentic systems, with subsequent work (Gorilla, ToolLLM) scaling to thousands of APIs, and contemporary models achieving reliable tool chaining -- addressing Toolformer's primary architectural limitation.
 
 ### 2.5 Limitations
 
@@ -177,6 +181,8 @@ The key trade-off is explicit: ToT trades *compute* (more LM calls) for *accurac
 
 For Game of 24, ToT-BFS with $b=5$ costs approximately \$0.74 per case (at GPT-4 API pricing), compared to \$0.0047 for a single CoT. However, ToT achieves 74% success vs. CoT's 4%, meaning the cost per *solved* instance is actually lower for ToT.
 
+**Connection to classic ideas:** ToT-BFS generalizes *beam search* -- the standard decoding strategy in neural machine translation -- from token-level to thought-level. Instead of keeping the top-$b$ token sequences, it keeps the top-$b$ reasoning paths. The evaluator $V$ plays the role of a *value function* in reinforcement learning (predicting expected future reward from a state) and a *heuristic function* in A* search (estimating distance to the goal).
+
 ### 3.5 Dual-Process Theory Connection
 
 ToT draws on the dual-process theory of human cognition (Kahneman, 2011):
@@ -191,6 +197,10 @@ Mathematically, System 1 is *model-free* (directly mapping context to next-token
 - **Game of 24:** GPT-4 + ToT achieves 74% vs. CoT's 4%. Error analysis reveals ~60% of CoT samples fail after the first three words, confirming the brittleness of left-to-right decoding on tasks requiring planning.
 - **Creative Writing:** ToT improves GPT-4 coherency from 6.93 (CoT) to 7.56. Human evaluators prefer ToT over CoT in 41/100 pairs vs. 21/100.
 - **Mini Crosswords:** ToT solves 20% of puzzles (4/20) vs. CoT's 1%. Without backtracking, this drops to 5%, confirming that the ability to revise decisions is essential.
+
+**Since publication:** The Tree of Thoughts framework has inspired a family of search-based reasoning methods -- Graph of Thoughts generalizes the tree to a DAG for merging and revisiting ideas, and LLM-as-a-Judge evaluation pipelines now use the same self-evaluation principle at scale. The core insight -- that deliberate search over reasoning paths systematically outperforms single-path generation -- has become standard in modern agent architectures.
+
+**Limitations:** ToT's primary cost is computational: it requires 5-100x more LM calls than single-path methods, making it expensive for production use. The state evaluator $V$ is imperfect -- on Mini Crosswords, GPT-4 occasionally misclassifies valid but obscure words as "impossible," causing premature pruning. And ToT operates entirely in thought space without the ability to execute code or interact with external environments.
 
 ---
 
@@ -261,7 +271,11 @@ where $C_{\text{relevant}}$ is the set of relevant files and $L_f$ is the number
 
 This retrieval failure is catastrophic: if the relevant files are not in context, no amount of reasoning can produce the correct patch.
 
+**Connection to classic ideas:** This is an instance of the *information bottleneck* principle (Tishby et al.): the model must compress thousands of files into a fixed context window of $K$ tokens while preserving the mutual information $I(C_{\text{subset}}; P \mid I)$ between the selected subset and the target patch. BM25 approximates this with keyword matching, but a learned dense retrieval system could potentially preserve more task-relevant information per token.
+
 **The reasoning gap even with perfect retrieval.** When given oracle file selection (the exact files edited by the gold patch), the best model (Claude 2) still resolves only 4.80%. This reveals that the bottleneck is not merely finding the right context -- it is fundamentally about comprehension, reasoning, and code modification.
+
+**Since publication:** The SWE-bench leaderboard has progressed -- models like Claude 3.5 Sonnet have achieved ~10-20% resolution on the full benchmark and ~30%+ on SWE-bench Verified -- demonstrating real progress while confirming that the benchmark remains far from solved.
 
 ### 4.4 Connecting Back: What Would It Take to Solve SWE-bench?
 
@@ -272,6 +286,8 @@ The earlier two papers suggest directions:
 - **ToT-style deliberation:** Generating patches via tree search, where thoughts are candidate edits and the state evaluator runs tests as the heuristic $V(s) = \mathbb{I}[\text{tests pass after } s]$. This replaces the brittle single-attempt patch generation with exploration and backtracking. However, the computational cost would be prohibitive: each state evaluation requires spawning a test runner, and the tree depth (number of edit steps) can be large.
 
 The gap between current performance (3.79%) and oracle-collapsed performance (9.39% with Claude 3 Opus given only the relevant lines) shows that even with perfect retrieval and focused context, the reasoning and generation capabilities remain the limiting factor.
+
+**Limitations:** SWE-bench evaluates only Python repositories, limiting generalizability to other languages and ecosystems. The strict binary evaluation (resolved vs. not resolved) provides no signal about *partial* progress, making it hard to diagnose where models fail. And the benchmark captures only code editing -- it does not test multi-modal reasoning (e.g., issues with embedded images, which appear in ~32% of matplotlib issues).
 
 ---
 
