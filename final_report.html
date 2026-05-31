@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>final_report</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script defer=""
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js"
+  type="text/javascript"></script>
+</head>
+<body>
+<h1
+id="from-tool-augmented-language-models-to-deliberate-reasoning-a-mathematical-perspective-on-ai-agent-architectures">From
+Tool-Augmented Language Models to Deliberate Reasoning: A Mathematical
+Perspective on AI Agent Architectures</h1>
+<h2 id="introduction">1. Introduction</h2>
+<p>Large language models are, at their core, autoregressive token
+generators. Given an input sequence <span
+class="math inline">\(x\)</span>, the model defines a joint distribution
+over outputs <span class="math inline">\(y\)</span> via the
+factorization:</p>
+<p><span class="math display">\[p_\theta(y \mid x) = \prod_{t=1}^{T}
+p_\theta(y_t \mid x, y_{&lt;t})\]</span></p>
+<p>where <span class="math inline">\(\theta\)</span> denotes the model
+parameters. Training minimizes the cross-entropy loss:</p>
+<p><span class="math display">\[\mathcal{L}_{\text{LM}}(\theta) =
+-\mathbb{E}_{(x,y) \sim \mathcal{D}} \left[ \sum_{t=1}^{T} \log
+p_\theta(y_t \mid x, y_{&lt;t}) \right]\]</span></p>
+<p>This defines a <strong>single-path</strong> generative process: at
+each step, the model samples the next token conditioned on all previous
+tokens, proceeding left-to-right with no capacity for (a) accessing
+external computation, (b) deliberating over alternative reasoning paths,
+or (c) structured problem decomposition. Yet many real-world tasks –
+solving multi-step math problems, writing coherent code, planning a
+sequence of actions – require exactly these capabilities.</p>
+<p>This report examines three papers that address these gaps, each
+adding a new dimension to what a language model can do:</p>
+<ol type="1">
+<li><p><strong>Toolformer</strong> (Schick et al., 2023) addresses gap
+(a) by teaching language models to <em>decide when and how to call
+external tools</em> – calculators, search engines, QA systems – via a
+self-supervised loss-based filtering mechanism.</p></li>
+<li><p><strong>Tree of Thoughts</strong> (Yao et al., 2023) addresses
+gap (b) by replacing single-path generation with <em>heuristic tree
+search</em> over intermediate reasoning steps (“thoughts”), enabling
+deliberation, lookahead, and backtracking.</p></li>
+<li><p><strong>SWE-bench</strong> (Jimenez et al., 2024) addresses gap
+(c) in the evaluation dimension, constructing a benchmark of real-world
+software engineering problems that test whether composable agent
+capabilities can solve tasks requiring long-context reasoning, code
+modification, and multi-file coordination.</p></li>
+</ol>
+<p>The narrative arc connects these contributions: Toolformer augments
+the language model with external computation, Tree of Thoughts adds
+structured reasoning over alternatives, and SWE-bench measures whether
+these capabilities compose to solve tasks of genuine real-world
+complexity.</p>
+<hr />
+<h2 id="toolformer-learning-tool-use-via-loss-based-filtering">2.
+Toolformer: Learning Tool Use via Loss-Based Filtering</h2>
+<h3 id="problem-formulation">2.1 Problem Formulation</h3>
+<p>Let <span class="math inline">\(\mathcal{M}\)</span> be a language
+model with parameters <span class="math inline">\(\theta\)</span> over
+vocabulary <span class="math inline">\(\mathcal{V}\)</span>. We wish to
+extend <span class="math inline">\(\mathcal{M}\)</span> so that it can
+incorporate calls to a set of external APIs <span
+class="math inline">\(\mathcal{A} = \{\text{QA}, \text{Calculator},
+\text{Search}, \text{MT}, \text{Calendar}\}\)</span> during text
+generation. An API call <span class="math inline">\(c_i\)</span> at
+position <span class="math inline">\(i\)</span> consists of an API
+identifier and arguments, and returns a result <span
+class="math inline">\(r_i\)</span>.</p>
+<p>The augmented text with an API call inserted at position <span
+class="math inline">\(i\)</span> becomes:</p>
+<p><span class="math display">\[x^* = x_{1:i-1},
+\langle\text{call}\rangle, c_i, \langle\text{result}\rangle, r_i,
+\langle\text{/call}\rangle, x_{i:n}\]</span></p>
+<p>At inference, when <span class="math inline">\(\mathcal{M}\)</span>
+generates a <span
+class="math inline">\(\langle\text{call}\rangle\)</span> token, the
+appropriate API is executed externally and its result is fed back into
+the model for continued decoding. The key challenge is: <em>which API
+calls should the model learn to make, and where?</em></p>
+<h3 id="the-loss-based-filtering-criterion">2.2 The Loss-Based Filtering
+Criterion</h3>
+<p>Toolformer’s central insight is to use the language model’s own
+predictive uncertainty as a self-supervised criterion for tool
+selection. The mechanism has three stages:</p>
+<p><strong>Stage 1: Sampling candidates.</strong> Given a dataset of
+plain texts, a few-shot prompt encourages <span
+class="math inline">\(\mathcal{M}\)</span> to annotate texts with
+potential API calls. For each position <span
+class="math inline">\(i\)</span>, the model computes the probability
+<span class="math inline">\(p_\theta(\langle\text{call}\rangle \mid
+x_{1:i})\)</span> of initiating an API call. Positions above a threshold
+are retained, and up to <span class="math inline">\(m\)</span> candidate
+calls are sampled.</p>
+<p><strong>Stage 2: Execution.</strong> Each candidate API call <span
+class="math inline">\(c_i\)</span> is executed to obtain its result
+<span class="math inline">\(r_i\)</span>.</p>
+<p><strong>Stage 3: Filtering.</strong> This is the core mathematical
+contribution. For each candidate API call at position <span
+class="math inline">\(i\)</span> with result <span
+class="math inline">\(r_i\)</span>, Toolformer computes a <em>weighted
+cross-entropy loss</em> over the future tokens:</p>
+<p><span class="math display">\[\mathcal{L}_i(z) = -\sum_{j=i}^{n}
+w_{j-i} \log p_\mathcal{M}(x_j \mid z, x_{1:j-1})\]</span></p>
+<p>where <span class="math inline">\(z\)</span> is the prefix inserted
+at position <span class="math inline">\(i\)</span>, and <span
+class="math inline">\(w_{j-i}\)</span> are exponential decay weights
+that give more importance to near-future tokens.</p>
+<p>Two losses are computed:</p>
+<ul>
+<li><p><strong>Loss with API result</strong> (the model sees both the
+call and its output):</p>
+<p><span class="math display">\[\mathcal{L}_i^+ =
+\mathcal{L}_i(\text{concat}(c_i, r_i))\]</span></p></li>
+<li><p><strong>Loss without API result</strong> (the model sees either
+nothing, or the call with an empty response):</p>
+<p><span class="math display">\[\mathcal{L}_i^- =
+\min\left(\mathcal{L}_i(\epsilon),\; \mathcal{L}_i(\text{concat}(c_i,
+\epsilon))\right)\]</span></p>
+<p>The minimum over two alternatives ensures the call is retained only
+if the <em>result</em> <span class="math inline">\(r_i\)</span> is
+helpful – not merely the presence of an API call token.</p></li>
+</ul>
+<p><strong>The filtering criterion:</strong> An API call candidate is
+kept if and only if:</p>
+<p><span class="math display">\[\mathcal{L}_i^- - \mathcal{L}_i^+ \geq
+\tau_f\]</span></p>
+<p>where <span class="math inline">\(\tau_f\)</span> is a filtering
+threshold. In words: the API call is useful if seeing its result reduces
+the model’s predictive loss on subsequent tokens by at least <span
+class="math inline">\(\tau_f\)</span>.</p>
+<p>This is a self-supervised criterion – it requires no human
+annotation. The language model serves as its own judge of tool utility.
+Interpreted information-theoretically, the criterion selects API calls
+that maximally reduce the model’s expected surprise about future
+tokens:</p>
+<p><span class="math display">\[c_i^* = \arg\max_{c \in
+\text{Candidates}} \left[\mathcal{L}_i^- -
+\mathcal{L}_i(\text{concat}(c, r_c))\right]\]</span></p>
+<h3 id="fine-tuning-objective">2.3 Fine-Tuning Objective</h3>
+<p>After filtering, the remaining API calls are interleaved with the
+original texts to form an augmented dataset <span
+class="math inline">\(\mathcal{C}^*\)</span>. The model is fine-tuned
+using the standard language modeling objective:</p>
+<p><span class="math display">\[\mathcal{L}_{\text{finetune}}(\theta) =
+-\sum_{(x^*, y) \in \mathcal{C}^*} \sum_{t} \log p_\theta(y_t \mid x^*,
+y_{&lt;t})\]</span></p>
+<p>Crucially, since <span class="math inline">\(\mathcal{C}^*\)</span>
+has the same content distribution as the original corpus <span
+class="math inline">\(\mathcal{C}\)</span> (only API call tokens are
+inserted, not new content), the fine-tuned model retains its base
+language modeling ability. This is verified empirically: Toolformer’s
+perplexity on WikiText (10.3) is comparable to the baseline GPT-J
+(10.2).</p>
+<h3 id="results-and-scaling-laws">2.4 Results and Scaling Laws</h3>
+<p>Toolformer (GPT-J, 6.7B) achieves dramatic improvements on tasks
+requiring external computation:</p>
+<ul>
+<li><strong>Factual knowledge (LAMA):</strong> 33.8 / 11.5 / 53.5 on
+SQuAD / Google-RE / T-REx, exceeding GPT-3 (175B) at 26.8 / 7.0 /
+39.8.</li>
+<li><strong>Mathematics:</strong> 40.4 on ASDiv (vs. GPT-J’s 7.5 and
+GPT-3’s 14.0), with the calculator invoked for 97.9% of examples.</li>
+<li><strong>Question answering:</strong> 26.3 on Web Questions,
+approaching GPT-3’s 29.0.</li>
+</ul>
+<p>A critical finding concerns scaling. Toolformer evaluates models at
+125M, 355M, 775M, and 6.7B parameters. The ability to leverage tools
+<strong>emerges discontinuously at approximately 775M
+parameters</strong>: smaller models show negligible benefit from tool
+use, while at 775M and above, Toolformer significantly outperforms the
+base model. This suggests that tool use is an <em>emergent
+capability</em> that requires sufficient model capacity to coordinate
+between generation and external computation.</p>
+<h3 id="limitations">2.5 Limitations</h3>
+<p>Despite its successes, Toolformer has several structural
+limitations:</p>
+<ul>
+<li><strong>No tool chaining:</strong> API calls for each tool are
+generated independently, so the model cannot use the output of one tool
+as the input to another.</li>
+<li><strong>No interactivity:</strong> The model cannot reformulate
+search queries or browse multiple results – it makes a single call per
+position.</li>
+<li><strong>Sample inefficiency:</strong> Processing over a million
+documents yields only a few thousand useful calculator API calls.</li>
+<li><strong>No cost awareness:</strong> The filtering criterion does not
+account for the computational cost of API calls.</li>
+</ul>
+<hr />
+<h2 id="tree-of-thoughts-deliberate-reasoning-as-heuristic-search">3.
+Tree of Thoughts: Deliberate Reasoning as Heuristic Search</h2>
+<h3 id="formal-problem-setup">3.1 Formal Problem Setup</h3>
+<p>Tree of Thoughts (ToT) replaces the single-path autoregressive
+generation of language models with a structured search process. The key
+idea is to frame problem-solving as search over a tree <span
+class="math inline">\(\mathcal{T} = (\mathcal{S}, \mathcal{E})\)</span>
+where:</p>
+<ul>
+<li><span class="math inline">\(\mathcal{S}\)</span> is the set of
+<strong>states</strong>. Each state <span class="math inline">\(s = [x,
+z_1, \ldots, z_i]\)</span> consists of the input <span
+class="math inline">\(x\)</span> and a sequence of “thoughts” <span
+class="math inline">\(z_1, \ldots, z_i\)</span> generated so far. A
+thought <span class="math inline">\(z_j\)</span> is a coherent unit of
+text – a word, a line of equation, or a paragraph – chosen to be small
+enough for diverse sampling but large enough for evaluation.</li>
+<li><span class="math inline">\(\mathcal{E}\)</span> is the set of
+<strong>edges</strong>, generated by a <strong>thought
+generator</strong> <span class="math inline">\(G(p_\theta, s,
+k)\)</span> that produces <span class="math inline">\(k\)</span>
+candidate next thoughts from state <span
+class="math inline">\(s\)</span>.</li>
+</ul>
+<p>To contrast with Chain of Thought (CoT), consider the generation
+process:</p>
+<p><span class="math display">\[\text{CoT:} \quad [z_1, \ldots, z_n, y]
+\sim p_\theta(\cdot \mid x) \quad \text{(single path,
+sequential)}\]</span></p>
+<p><span class="math display">\[\text{ToT:} \quad \mathcal{S}_t =
+\bigl\{[s, z] \mid s \in \mathcal{S}_{t-1},\; z \in G(p_\theta, s,
+k)\bigr\} \quad \text{(tree, multi-path)}\]</span></p>
+<p>CoT is a special case of ToT where the tree has depth 1 and breadth 1
+– a degenerate tree that is simply a chain.</p>
+<h3 id="the-state-evaluator-as-heuristic-function">3.2 The State
+Evaluator as Heuristic Function</h3>
+<p>A search algorithm requires a heuristic to guide exploration. ToT’s
+novelty is using the language model itself as a <strong>deliberative
+heuristic</strong> via a <strong>state evaluator</strong> <span
+class="math inline">\(V(p_\theta, \mathcal{S})\)</span>:</p>
+<p><span class="math display">\[V: \mathcal{S} \to \mathbb{R} \quad
+\text{or} \quad V: \mathcal{S} \to \{\text{sure, likely, maybe,
+impossible}\}\]</span></p>
+<p>Two evaluation strategies are used:</p>
+<ol type="1">
+<li><p><strong>Value prompting:</strong> The LM evaluates each state
+independently by being prompted to assign a scalar score or categorical
+label. For instance, in Game of 24, the model classifies a partial
+equation as “sure” (can reach 24), “likely”, “maybe”, or
+“impossible.”</p></li>
+<li><p><strong>Vote prompting:</strong> Given a set of states, the LM is
+prompted to vote on which is most promising. This is useful when states
+are easier to compare than to evaluate absolutely.</p></li>
+</ol>
+<p>This is novel compared to prior search heuristics: DeepBlue’s
+evaluation function was hand-programmed, AlphaGo’s value network was
+trained via self-play reinforcement learning. ToT’s heuristic is
+<em>flexible and zero-shot</em> – it requires no domain-specific
+engineering or training, only a well-designed prompt.</p>
+<h3 id="search-algorithms">3.3 Search Algorithms</h3>
+<p>ToT supports two search strategies, chosen based on problem
+structure.</p>
+<p><strong>ToT-BFS (Breadth-First Search):</strong> Maintains the <span
+class="math inline">\(b\)</span> most promising states at each
+level.</p>
+<pre><code>Input: x, p_θ, G, k, V, T, b
+S₀ = {x}
+For t = 1, ..., T:
+    S&#39;ₜ = {[s, z] | s ∈ S_{t-1}, z ∈ G(p_θ, s, k)}     // expand
+    v = V(p_θ, S&#39;ₜ)                                      // evaluate
+    Sₜ = argmax_{S ⊆ S&#39;ₜ, |S|=b} Σ_{s∈S} v(s)          // select top-b
+Return G(p_θ, argmax_{s∈S_T} V(p_θ, {s}), 1)            // sample final output</code></pre>
+<p><strong>ToT-DFS (Depth-First Search):</strong> Explores the most
+promising state first, pruning subtrees deemed impossible, backtracking
+when needed.</p>
+<pre><code>Input: s, t, p_θ, G, k, V, T, v_th
+If t &gt; T: record output G(p_θ, s, 1)
+For s&#39; ∈ G(p_θ, s, k) [sorted by V(p_θ, {s&#39;})(s&#39;)]:
+    If V(p_θ, {s&#39;})(s&#39;) &gt; v_th:    // pruning threshold
+        DFS(s&#39;, t+1)</code></pre>
+<p>The choice between BFS and DFS depends on the tree’s structure: BFS
+is preferred for shallow trees (depth <span class="math inline">\(\leq
+3\)</span>), while DFS is better suited for deeper trees where pruning
+dramatically reduces the search space.</p>
+<h3 id="complexity-analysis">3.4 Complexity Analysis</h3>
+<p>The computational cost of each approach, measured in number of LM
+forward passes:</p>
+<table>
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 42%" />
+<col style="width: 26%" />
+</colgroup>
+<thead>
+<tr>
+<th>Method</th>
+<th>Complexity</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Standard LM</td>
+<td><span class="math inline">\(O(T)\)</span></td>
+<td><span class="math inline">\(T\)</span> token generation steps</td>
+</tr>
+<tr>
+<td>Chain of Thought</td>
+<td><span class="math inline">\(O(T)\)</span></td>
+<td>Sequential thought generation</td>
+</tr>
+<tr>
+<td>CoT Self-Consistency</td>
+<td><span class="math inline">\(O(k \cdot T)\)</span></td>
+<td><span class="math inline">\(k\)</span> independent chains</td>
+</tr>
+<tr>
+<td>ToT-BFS</td>
+<td><span class="math inline">\(O(T \cdot b \cdot (k + b \cdot
+C_V))\)</span></td>
+<td><span class="math inline">\(C_V\)</span> = cost per evaluation</td>
+</tr>
+<tr>
+<td>ToT-DFS (no pruning)</td>
+<td><span class="math inline">\(O(k^T)\)</span></td>
+<td>Exponential in depth</td>
+</tr>
+<tr>
+<td>ToT-DFS (with pruning)</td>
+<td><span class="math inline">\(O(k^T \cdot \alpha^T)\)</span></td>
+<td><span class="math inline">\(\alpha \in (0,1)\)</span> = fraction
+surviving pruning</td>
+</tr>
+</tbody>
+</table>
+<p>The key trade-off is explicit: ToT trades <em>compute</em> (more LM
+calls) for <em>accuracy</em> (exploration + backtracking). The
+effectiveness of pruning determines whether DFS is tractable.
+Empirically, on Mini Crosswords, ToT without pruning achieves 41.5% word
+accuracy, while with pruning it reaches 60% – the evaluator both guides
+search <em>and</em> cuts the effective branching factor.</p>
+<p>For Game of 24, ToT-BFS with <span class="math inline">\(b=5\)</span>
+costs approximately $0.74 per case (at GPT-4 API pricing), compared to
+$0.0047 for a single CoT. However, ToT achieves 74% success vs. CoT’s
+4%, meaning the cost per <em>solved</em> instance is actually lower for
+ToT.</p>
+<h3 id="dual-process-theory-connection">3.5 Dual-Process Theory
+Connection</h3>
+<p>ToT draws on the dual-process theory of human cognition (Kahneman,
+2011):</p>
+<ul>
+<li><strong>System 1</strong> (fast, automatic, associative): Standard
+autoregressive LM generation – token-by-token, no deliberation, no
+lookahead.</li>
+<li><strong>System 2</strong> (slow, deliberate, logical): ToT search –
+maintains multiple alternatives, evaluates progress, backtracks from
+dead ends.</li>
+</ul>
+<p>Mathematically, System 1 is <em>model-free</em> (directly mapping
+context to next-token distribution), while System 2 is
+<em>model-based</em> (planning with an internal model). The remarkable
+property of ToT is that the same language model <span
+class="math inline">\(p_\theta\)</span> serves both roles: it generates
+candidate thoughts (System 1) and evaluates their quality (System 2).
+This is a form of <em>metacognition</em> – the model reasoning about its
+own reasoning.</p>
+<h3 id="empirical-results">3.6 Empirical Results</h3>
+<ul>
+<li><strong>Game of 24:</strong> GPT-4 + ToT achieves 74% vs. CoT’s 4%.
+Error analysis reveals ~60% of CoT samples fail after the first three
+words, confirming the brittleness of left-to-right decoding on tasks
+requiring planning.</li>
+<li><strong>Creative Writing:</strong> ToT improves GPT-4 coherency from
+6.93 (CoT) to 7.56. Human evaluators prefer ToT over CoT in 41/100 pairs
+vs. 21/100.</li>
+<li><strong>Mini Crosswords:</strong> ToT solves 20% of puzzles (4/20)
+vs. CoT’s 1%. Without backtracking, this drops to 5%, confirming that
+the ability to revise decisions is essential.</li>
+</ul>
+<hr />
+<h2 id="swe-bench-evaluating-agent-capabilities-on-real-world-tasks">4.
+SWE-bench: Evaluating Agent Capabilities on Real-World Tasks</h2>
+<h3 id="task-formalization">4.1 Task Formalization</h3>
+<p>SWE-bench frames software engineering as a structured prediction
+problem. Given a codebase <span class="math inline">\(C\)</span> (a set
+of source files) and an issue description <span
+class="math inline">\(I\)</span> (natural language text), the agent must
+produce a patch <span class="math inline">\(P\)</span> (a set of
+line-level edits):</p>
+<p><span class="math display">\[f: (C, I) \mapsto P\]</span></p>
+<p>A patch <span class="math inline">\(\hat{P}\)</span> is a
+<strong>successful resolution</strong> if and only if:</p>
+<p><span class="math display">\[\text{resolution}(\hat{P}) =
+\mathbb{I}\bigl[\forall t \in T_{\text{FTP}}: \text{pass}(t, C +
+\hat{P}) \;\wedge\; \forall t \in T_{\text{PTP}}: \text{pass}(t, C +
+\hat{P})\bigr]\]</span></p>
+<p>where: - <span class="math inline">\(T_{\text{FTP}}\)</span>
+(fail-to-pass tests): tests that fail on the original codebase <span
+class="math inline">\(C\)</span> but pass after applying the reference
+(gold) patch. - <span class="math inline">\(T_{\text{PTP}}\)</span>
+(pass-to-pass tests): tests that pass on <span
+class="math inline">\(C\)</span> and must continue to pass to ensure no
+regression.</p>
+<p>This is a <strong>strict</strong> evaluation: partial credit is not
+awarded. Every test in both categories must pass.</p>
+<h3 id="dataset-construction-a-three-stage-pipeline">4.2 Dataset
+Construction: A Three-Stage Pipeline</h3>
+<p>SWE-bench’s construction pipeline can be formalized as a sequence of
+set operations, progressively filtering from $$90,000 PRs to 2,294
+validated task instances.</p>
+<p><strong>Stage I – Repository Selection &amp; Scraping:</strong> From
+the top 5,000 most downloaded PyPI packages, select 12 repositories
+satisfying quality criteria (open-source license, active maintenance,
+test coverage). Scrape all PRs via the GitHub API:</p>
+<p><span class="math display">\[\mathcal{R} = \{r_1, \ldots, r_{12}\},
+\qquad \mathcal{PR}_{\text{total}} = \bigcup_{r \in \mathcal{R}}
+\text{PRs}(r) \approx 90{,}000\]</span></p>
+<p><strong>Stage II – Attribute-Based Filtering:</strong> Select PRs
+satisfying three criteria:</p>
+<p><span class="math display">\[\mathcal{PR}_{\text{candidates}} =
+\Bigl\{pr \in \mathcal{PR}_{\text{total}} \;\Big|\; \text{Merged}(pr)
+\;\wedge\; \text{ResolvesIssue}(pr) \;\wedge\;
+\text{ModifiesTests}(pr)\Bigr\}\]</span></p>
+<p>This reduces to $$11,407 candidates. The ModifiesTests criterion
+ensures each PR introduces at least one new test, enabling
+execution-based validation.</p>
+<p><strong>Stage III – Execution-Based Validation:</strong> For each
+candidate, verify in an isolated virtual environment:</p>
+<p><span class="math display">\[\mathcal{PR}_{\text{final}} = \Bigl\{pr
+\in \mathcal{PR}_{\text{candidates}} \;\Big|\; \exists\, t \in T(pr):
+\text{status}(t, C) = \text{FAIL} \;\wedge\; \text{status}(t, C +
+P_{\text{gold}}) = \text{PASS}\Bigr\}\]</span></p>
+<p>The existence of at least one fail-to-pass test ensures
+non-triviality. Final count: 2,294 task instances across 12
+repositories.</p>
+<p>Key statistics (mean / max per instance):</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Mean</th>
+<th>Max</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Issue text length</td>
+<td>195 words</td>
+<td>4,477 words</td>
+</tr>
+<tr>
+<td>Codebase files</td>
+<td>3,010</td>
+<td>5,890</td>
+</tr>
+<tr>
+<td>Codebase lines</td>
+<td>438K</td>
+<td>886K</td>
+</tr>
+<tr>
+<td>Gold patch lines edited</td>
+<td>32.8</td>
+<td>5,888</td>
+</tr>
+<tr>
+<td>Gold patch files edited</td>
+<td>1.7</td>
+<td>31</td>
+</tr>
+<tr>
+<td>Total tests</td>
+<td>120.8</td>
+<td>9,459</td>
+</tr>
+</tbody>
+</table>
+<h3
+id="why-is-swe-bench-hard-a-combinatorial-and-information-theoretic-analysis">4.3
+Why Is SWE-bench Hard? A Combinatorial and Information-Theoretic
+Analysis</h3>
+<p>SWE-bench remains largely unsolved. At the time of the paper’s
+publication, even Claude 3 Opus resolved only 3.79% of issues with BM25
+retrieval. The difficulty arises from three sources.</p>
+<p><strong>Combinatorial explosion of the patch space.</strong> A patch
+involves edits across multiple files (mean 1.7), affecting multiple
+functions and classes, with an average of 32.8 lines changed. The search
+space of possible patches is exponential:</p>
+<p><span class="math display">\[|\mathcal{P}| \approx \prod_{f \in
+C_{\text{relevant}}} |\text{Edits}(f)|^{L_f}\]</span></p>
+<p>where <span class="math inline">\(C_{\text{relevant}}\)</span> is the
+set of relevant files and <span class="math inline">\(L_f\)</span> is
+the number of editable lines in file <span
+class="math inline">\(f\)</span>. With thousands of files and hundreds
+of thousands of lines, the space of candidate patches is astronomically
+large.</p>
+<p><strong>The retrieval bottleneck.</strong> Before the model can
+reason about a solution, it must identify which files among thousands
+are relevant. Using BM25 sparse retrieval with a 27,000-token context
+window:</p>
+<ul>
+<li>BM25 retrieves a superset of the oracle (correct) files in only
+$$40% of instances.</li>
+<li>In $$50% of instances, BM25 retrieves <strong>none</strong> of the
+oracle files.</li>
+<li>Performance <em>decreases</em> with longer context windows,
+corroborating the “lost in the middle” phenomenon.</li>
+</ul>
+<p>This retrieval failure is catastrophic: if the relevant files are not
+in context, no amount of reasoning can produce the correct patch.</p>
+<p><strong>The reasoning gap even with perfect retrieval.</strong> When
+given oracle file selection (the exact files edited by the gold patch),
+the best model (Claude 2) still resolves only 4.80%. This reveals that
+the bottleneck is not merely finding the right context – it is
+fundamentally about comprehension, reasoning, and code modification.</p>
+<h3 id="connecting-back-what-would-it-take-to-solve-swe-bench">4.4
+Connecting Back: What Would It Take to Solve SWE-bench?</h3>
+<p>The earlier two papers suggest directions:</p>
+<ul>
+<li><p><strong>Toolformer-style augmentation:</strong> A code-resolving
+agent needs tools for code analysis (AST parsing), search (finding
+relevant symbols), and execution (running tests to validate patches).
+Toolformer’s loss-based filtering could, in principle, teach the model
+<em>when</em> to invoke each tool. However, SWE-bench requires
+<em>chaining</em> tools (analyze <span
+class="math inline">\(\to\)</span> search <span
+class="math inline">\(\to\)</span> edit <span
+class="math inline">\(\to\)</span> test), which Toolformer does not
+support.</p></li>
+<li><p><strong>ToT-style deliberation:</strong> Generating patches via
+tree search, where thoughts are candidate edits and the state evaluator
+runs tests as the heuristic <span class="math inline">\(V(s) =
+\mathbb{I}[\text{tests pass after } s]\)</span>. This replaces the
+brittle single-attempt patch generation with exploration and
+backtracking. However, the computational cost would be prohibitive: each
+state evaluation requires spawning a test runner, and the tree depth
+(number of edit steps) can be large.</p></li>
+</ul>
+<p>The gap between current performance (3.79%) and oracle-collapsed
+performance (9.39% with Claude 3 Opus given only the relevant lines)
+shows that even with perfect retrieval and focused context, the
+reasoning and generation capabilities remain the limiting factor.</p>
+<hr />
+<h2 id="synthesis-future-directions">5. Synthesis &amp; Future
+Directions</h2>
+<h3 id="a-unifying-framework">5.1 A Unifying Framework</h3>
+<p>All three papers can be understood within a single abstract model of
+an AI agent. Define an agent as a tuple:</p>
+<p><span class="math display">\[\text{Agent} = (\mathcal{M},
+\mathcal{A}, \mathcal{S}, \pi)\]</span></p>
+<p>where: - <span class="math inline">\(\mathcal{M} = p_\theta\)</span>
+is the base language model. - <span
+class="math inline">\(\mathcal{A}\)</span> is the action space (API
+calls in Toolformer, thoughts in ToT, patches in SWE-bench). - <span
+class="math inline">\(\mathcal{S}\)</span> is the state space (sequences
+with tool calls, tree nodes, codebase states). - <span
+class="math inline">\(\pi: \mathcal{S} \to \mathcal{A}\)</span> is the
+policy for selecting actions.</p>
+<p>Each paper instantiates a different policy <span
+class="math inline">\(\pi\)</span>:</p>
+<ul>
+<li><strong>Toolformer:</strong> <span class="math inline">\(\pi(a \mid
+s) = \mathbb{I}[\mathcal{L}^- - \mathcal{L}^+(a) \geq \tau_f]\)</span> –
+a thresholded, loss-based selection rule.</li>
+<li><strong>ToT:</strong> <span class="math inline">\(\pi(a \mid s)
+\propto V(s&#39;)\)</span> where <span class="math inline">\(s&#39; =
+\text{transition}(s, a)\)</span> – a search-guided policy.</li>
+<li><strong>SWE-bench:</strong> Tests whether <span
+class="math inline">\(\pi\)</span> generalizes to a domain with
+combinatorial action spaces and strict evaluation criteria.</li>
+</ul>
+<h3 id="open-mathematical-challenges">5.2 Open Mathematical
+Challenges</h3>
+<p><strong>1. Tool selection as a contextual bandit.</strong> At each
+step, the agent chooses from a set of tools <span
+class="math inline">\(\mathcal{A}\)</span>. The “reward” is the
+reduction in predictive loss (Toolformer’s criterion). This is a
+contextual bandit where the context is the current text prefix and the
+arms are tools. Open question: Can we formulate an optimal
+exploration-exploitation trade-off? Formally, this would require
+solving:</p>
+<p><span class="math display">\[\max_{\pi}
+\mathbb{E}\left[\sum_{t=1}^{T} r_t(a_t, c_t)\right] \quad \text{where}
+\quad r_t = \mathcal{L}_t^- - \mathcal{L}_t^+(a_t)\]</span></p>
+<p>subject to a budget constraint on API call costs.</p>
+<p><strong>2. Search pruning as reinforcement learning.</strong> ToT’s
+evaluator <span class="math inline">\(V\)</span> is a zero-shot
+heuristic via prompting. Can <span class="math inline">\(V\)</span> be
+trained more effectively using RL, where the reward is task completion?
+This connects to AlphaGo-style value networks:</p>
+<p><span class="math display">\[V_\phi(s) =
+\mathbb{E}_{\pi}\left[\sum_{t&#39;=t}^{T} \gamma^{t&#39;-t} r_{t&#39;}
+\;\middle|\; s_t = s\right]\]</span></p>
+<p>where <span class="math inline">\(\phi\)</span> are the parameters of
+a value network trained to predict eventual task success from state
+<span class="math inline">\(s\)</span>. Training <span
+class="math inline">\(V_\phi\)</span> would require collecting
+trajectories of ToT search, which is computationally expensive but
+potentially much more sample-efficient than the current prompting
+approach.</p>
+<p><strong>3. Retrieval as mutual information maximization.</strong> The
+SWE-bench retrieval bottleneck suggests that finding the right context
+is an information-theoretic optimization problem. Given a codebase <span
+class="math inline">\(C\)</span> and issue <span
+class="math inline">\(I\)</span>, we seek the minimal subset <span
+class="math inline">\(C_{\text{subset}} \subset C\)</span> that is
+maximally informative about the target patch <span
+class="math inline">\(P\)</span>:</p>
+<p><span class="math display">\[\max_{C_{\text{subset}} \subset C}
+I(C_{\text{subset}}; P \mid I) \quad \text{subject to} \quad
+|C_{\text{subset}}| \leq K\]</span></p>
+<p>where <span class="math inline">\(K\)</span> is the context window
+constraint. This reframes retrieval from a keyword-matching problem
+(BM25) to a mutual information maximization problem, potentially
+addressed by learned dense representations or structured reasoning about
+code dependencies.</p>
+<p><strong>4. Composition of capabilities.</strong> Can tool use
+(Toolformer) + deliberate search (ToT) compose to solve SWE-bench-level
+problems? The answer is not straightforward. If we model each capability
+as providing a multiplicative improvement factor <span
+class="math inline">\(\alpha_{\text{tool}}\)</span> and <span
+class="math inline">\(\alpha_{\text{search}}\)</span> on the base
+success rate <span class="math inline">\(p_0\)</span>, the composed rate
+might be:</p>
+<p><span class="math display">\[p_{\text{composed}} = p_0 \cdot
+\alpha_{\text{tool}} \cdot \alpha_{\text{search}} \cdot
+\beta\]</span></p>
+<p>where <span class="math inline">\(\beta \in (0, 1]\)</span> captures
+interaction effects – the capabilities may interfere (e.g., tool calls
+increase context length, degrading reasoning quality) or synergize (test
+feedback improves search pruning). Understanding <span
+class="math inline">\(\beta\)</span> theoretically is an open
+problem.</p>
+<h3 id="where-the-field-is-heading">5.3 Where the Field Is Heading</h3>
+<p>The progression from Toolformer to ToT to SWE-bench sketches a
+roadmap for AI agent research:</p>
+<ul>
+<li><strong>Multi-step agents</strong> that combine tools, search, and
+self-evaluation into a unified reasoning loop, rather than treating each
+capability in isolation.</li>
+<li><strong>End-to-end training</strong> with reinforcement learning,
+replacing the current paradigm of separate prompting-based heuristics
+with learned policies and value functions.</li>
+<li><strong>Compositional benchmarks</strong> that test whether agents
+can combine multiple capabilities (reasoning + tool use + memory) rather
+than excelling at a single dimension.</li>
+<li><strong>Theoretical understanding</strong> of when and why
+search-based reasoning improves over single-path generation. Under what
+conditions does <span class="math inline">\(V(s)\)</span> provide a
+sufficiently accurate heuristic to justify the compute cost? What
+properties of the task determine whether ToT-style deliberation
+helps?</li>
+</ul>
+<p>The central mathematical insight connecting all three papers is that
+<em>language models are not just sequence predictors – they are
+components of larger optimization processes</em>. Toolformer optimizes
+over tool choices by minimizing predictive loss. ToT optimizes over
+reasoning paths by maximizing a self-evaluation heuristic. SWE-bench
+measures whether these local optimizations compose into global
+problem-solving capability. Understanding the relationship between these
+optimization layers – and the conditions under which they compose – is
+the key open question in building capable AI agents.</p>
+<hr />
+<h2 id="references">References</h2>
+<ol type="1">
+<li><p>Schick, T., Dwivedi-Yu, J., Dessi, R., Raileanu, R., Lomeli, M.,
+Zettlemoyer, L., Cancedda, N., &amp; Scialom, T. (2023). Toolformer:
+Language Models Can Teach Themselves to Use Tools. <em>arXiv preprint
+arXiv:2302.04761</em>.</p></li>
+<li><p>Yao, S., Yu, D., Zhao, J., Shafran, I., Griffiths, T. L., Cao,
+Y., &amp; Narasimhan, K. (2023). Tree of Thoughts: Deliberate Problem
+Solving with Large Language Models. <em>Advances in Neural Information
+Processing Systems (NeurIPS 2023)</em>. arXiv:2305.10601.</p></li>
+<li><p>Jimenez, C. E., Yang, J., Wettig, A., Yao, S., Pei, K., Press,
+O., &amp; Narasimhan, K. (2024). SWE-bench: Can Language Models Resolve
+Real-World GitHub Issues? <em>International Conference on Learning
+Representations (ICLR 2024)</em>. arXiv:2310.06770.</p></li>
+</ol>
+</body>
+</html>
