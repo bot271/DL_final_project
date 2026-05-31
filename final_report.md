@@ -1,4 +1,4 @@
-# From Tool-Augmented Language Models to Deliberate Reasoning: A Mathematical Perspective on AI Agent Architectures
+# Final Report
 
 ## 1. Introduction
 
@@ -10,17 +10,13 @@ where $\theta$ denotes the model parameters. Training minimizes the cross-entrop
 
 $$\mathcal{L}_{\text{LM}}(\theta) = -\mathbb{E}_{(x,y) \sim \mathcal{D}} \left[ \sum_{t=1}^{T} \log p_\theta(y_t \mid x, y_{<t}) \right]$$
 
-This defines a **single-path** generative process: at each step, the model samples the next token conditioned on all previous tokens, proceeding left-to-right with no capacity for (a) accessing external computation, (b) deliberating over alternative reasoning paths, or (c) structured problem decomposition. Yet many real-world tasks -- solving multi-step math problems, writing coherent code, planning a sequence of actions -- require exactly these capabilities.
+This defines a single-path generative process: at each step, the model samples the next token conditioned on all previous tokens, proceeding left-to-right. This report examines three independent papers that each explore a distinct direction in AI agent research:
 
-This report examines three papers that address these gaps, each adding a new dimension to what a language model can do:
+1. **Toolformer** (Schick et al., 2023) studies how language models can learn to decide when and how to call external tools -- calculators, search engines, QA systems -- via a self-supervised loss-based filtering mechanism.
 
-1. **Toolformer** (Schick et al., 2023) addresses gap (a) by teaching language models to *decide when and how to call external tools* -- calculators, search engines, QA systems -- via a self-supervised loss-based filtering mechanism.
+2. **Tree of Thoughts** (Yao et al., 2023) proposes a framework for deliberate problem-solving by replacing single-path generation with heuristic tree search over intermediate reasoning steps ("thoughts"), enabling lookahead and backtracking.
 
-2. **Tree of Thoughts** (Yao et al., 2023) addresses gap (b) by replacing single-path generation with *heuristic tree search* over intermediate reasoning steps ("thoughts"), enabling deliberation, lookahead, and backtracking.
-
-3. **SWE-bench** (Jimenez et al., 2024) addresses gap (c) in the evaluation dimension, constructing a benchmark of real-world software engineering problems that test whether composable agent capabilities can solve tasks requiring long-context reasoning, code modification, and multi-file coordination.
-
-The narrative arc connects these contributions: Toolformer augments the language model with external computation, Tree of Thoughts adds structured reasoning over alternatives, and SWE-bench measures whether these capabilities compose to solve tasks of genuine real-world complexity.
+3. **SWE-bench** (Jimenez et al., 2024) introduces a benchmark of 2,294 real-world software engineering problems that test whether language models can generate correct patches to resolve GitHub issues, evaluating them via execution-based validation.
 
 ---
 
@@ -277,13 +273,13 @@ This retrieval failure is catastrophic: if the relevant files are not in context
 
 **Since publication:** The SWE-bench leaderboard has progressed -- models like Claude 3.5 Sonnet have achieved ~10-20% resolution on the full benchmark and ~30%+ on SWE-bench Verified -- demonstrating real progress while confirming that the benchmark remains far from solved.
 
-### 4.4 Connecting Back: What Would It Take to Solve SWE-bench?
+### 4.4 Open Challenges: What Would It Take to Solve SWE-bench?
 
-The earlier two papers suggest directions:
+Closing the gap to high resolution rates requires progress on several fronts:
 
-- **Toolformer-style augmentation:** A code-resolving agent needs tools for code analysis (AST parsing), search (finding relevant symbols), and execution (running tests to validate patches). Toolformer's loss-based filtering could, in principle, teach the model *when* to invoke each tool. However, SWE-bench requires *chaining* tools (analyze $\to$ search $\to$ edit $\to$ test), which Toolformer does not support.
+- **Better retrieval:** Models need tools for code analysis (AST parsing), search (finding relevant symbols), and execution (running tests to validate patches). A loss-based filtering mechanism could, in principle, teach the model *when* to invoke each tool. However, SWE-bench requires *chaining* tools (analyze $\to$ search $\to$ edit $\to$ test), which current approaches do not support.
 
-- **ToT-style deliberation:** Generating patches via tree search, where thoughts are candidate edits and the state evaluator runs tests as the heuristic $V(s) = \mathbb{I}[\text{tests pass after } s]$. This replaces the brittle single-attempt patch generation with exploration and backtracking. However, the computational cost would be prohibitive: each state evaluation requires spawning a test runner, and the tree depth (number of edit steps) can be large.
+- **Better reasoning:** Generating patches via tree search, where thoughts are candidate edits and the state evaluator runs tests as the heuristic $V(s) = \mathbb{I}[\text{tests pass after } s]$. This replaces the brittle single-attempt patch generation with exploration and backtracking. However, the computational cost would be prohibitive: each state evaluation requires spawning a test runner, and the tree depth (number of edit steps) can be large.
 
 The gap between current performance (3.79%) and oracle-collapsed performance (9.39% with Claude 3 Opus given only the relevant lines) shows that even with perfect retrieval and focused context, the reasoning and generation capabilities remain the limiting factor.
 
@@ -291,62 +287,43 @@ The gap between current performance (3.79%) and oracle-collapsed performance (9.
 
 ---
 
-## 5. Synthesis & Future Directions
+## 5. Future Directions
 
-### 5.1 A Unifying Framework
+### 5.1 Toolformer — Open Challenges
 
-All three papers can be understood within a single abstract model of an AI agent. Define an agent as a tuple:
-
-$$\text{Agent} = (\mathcal{M}, \mathcal{A}, \mathcal{S}, \pi)$$
-
-where:
-- $\mathcal{M} = p_\theta$ is the base language model.
-- $\mathcal{A}$ is the action space (API calls in Toolformer, thoughts in ToT, patches in SWE-bench).
-- $\mathcal{S}$ is the state space (sequences with tool calls, tree nodes, codebase states).
-- $\pi: \mathcal{S} \to \mathcal{A}$ is the policy for selecting actions.
-
-Each paper instantiates a different policy $\pi$:
-
-- **Toolformer:** $\pi(a \mid s) = \mathbb{I}[\mathcal{L}^- - \mathcal{L}^+(a) \geq \tau_f]$ -- a thresholded, loss-based selection rule.
-- **ToT:** $\pi(a \mid s) \propto V(s')$ where $s' = \text{transition}(s, a)$ -- a search-guided policy.
-- **SWE-bench:** Tests whether $\pi$ generalizes to a domain with combinatorial action spaces and strict evaluation criteria.
-
-### 5.2 Open Mathematical Challenges
-
-**1. Tool selection as a contextual bandit.** At each step, the agent chooses from a set of tools $\mathcal{A}$. The "reward" is the reduction in predictive loss (Toolformer's criterion). This is a contextual bandit where the context is the current text prefix and the arms are tools. Open question: Can we formulate an optimal exploration-exploitation trade-off? Formally, this would require solving:
+**Tool selection as a contextual bandit.** At each step, the model chooses from a set of tools $\mathcal{A}$. The "reward" is the reduction in predictive loss (the filtering criterion $\mathcal{L}^- - \mathcal{L}^+ \geq \tau_f$). This is a contextual bandit where the context is the current text prefix and the arms are tools. Open question: Can we formulate an optimal exploration-exploitation trade-off? Formally:
 
 $$\max_{\pi} \mathbb{E}\left[\sum_{t=1}^{T} r_t(a_t, c_t)\right] \quad \text{where} \quad r_t = \mathcal{L}_t^- - \mathcal{L}_t^+(a_t)$$
 
 subject to a budget constraint on API call costs.
 
-**2. Search pruning as reinforcement learning.** ToT's evaluator $V$ is a zero-shot heuristic via prompting. Can $V$ be trained more effectively using RL, where the reward is task completion? This connects to AlphaGo-style value networks:
+**Tool chaining.** Toolformer's most significant structural limitation is that API calls for each tool are generated independently. Future work could extend the filtering criterion to evaluate *sequences* of tool calls, where the loss reduction is computed over a chain of calls rather than a single call.
+
+**Scale efficiency.** Processing over a million documents yields only a few thousand useful calculator API calls. More efficient sampling or targeted data augmentation could dramatically improve the signal-to-noise ratio.
+
+### 5.2 Tree of Thoughts — Open Challenges
+
+**Training the evaluator via reinforcement learning.** ToT's evaluator $V$ is currently a zero-shot heuristic via prompting. Can $V$ be trained more effectively using RL, where the reward is task completion? This connects to AlphaGo-style value networks:
 
 $$V_\phi(s) = \mathbb{E}_{\pi}\left[\sum_{t'=t}^{T} \gamma^{t'-t} r_{t'} \;\middle|\; s_t = s\right]$$
 
 where $\phi$ are the parameters of a value network trained to predict eventual task success from state $s$. Training $V_\phi$ would require collecting trajectories of ToT search, which is computationally expensive but potentially much more sample-efficient than the current prompting approach.
 
-**3. Retrieval as mutual information maximization.** The SWE-bench retrieval bottleneck suggests that finding the right context is an information-theoretic optimization problem. Given a codebase $C$ and issue $I$, we seek the minimal subset $C_{\text{subset}} \subset C$ that is maximally informative about the target patch $P$:
+**Theoretical foundations for search effectiveness.** Under what conditions does $V(s)$ provide a sufficiently accurate heuristic to justify the compute cost? What properties of the task determine whether ToT-style deliberation helps? These are open theoretical questions that would guide practitioners in deciding when to invest the 5-100x compute overhead.
+
+**Pruning quality.** On Mini Crosswords, GPT-4 occasionally misclassifies valid but obscure words as "impossible," causing premature pruning. A more robust evaluator -- perhaps one that accounts for uncertainty in its own judgments -- could reduce this error mode.
+
+### 5.3 SWE-bench — Open Challenges
+
+**Retrieval as mutual information maximization.** The retrieval bottleneck suggests that finding the right context is an information-theoretic optimization problem. Given a codebase $C$ and issue $I$, we seek the minimal subset $C_{\text{subset}} \subset C$ that is maximally informative about the target patch $P$:
 
 $$\max_{C_{\text{subset}} \subset C} I(C_{\text{subset}}; P \mid I) \quad \text{subject to} \quad |C_{\text{subset}}| \leq K$$
 
 where $K$ is the context window constraint. This reframes retrieval from a keyword-matching problem (BM25) to a mutual information maximization problem, potentially addressed by learned dense representations or structured reasoning about code dependencies.
 
-**4. Composition of capabilities.** Can tool use (Toolformer) + deliberate search (ToT) compose to solve SWE-bench-level problems? The answer is not straightforward. If we model each capability as providing a multiplicative improvement factor $\alpha_{\text{tool}}$ and $\alpha_{\text{search}}$ on the base success rate $p_0$, the composed rate might be:
+**The oracle gap.** Even with oracle file selection, the best model resolves only ~5%. The oracle-collapsed setting (relevant lines only) pushes Claude 3 Opus to 9.39%. This reveals that the bottleneck is fundamentally about comprehension, reasoning, and code modification -- not just retrieval.
 
-$$p_{\text{composed}} = p_0 \cdot \alpha_{\text{tool}} \cdot \alpha_{\text{search}} \cdot \beta$$
-
-where $\beta \in (0, 1]$ captures interaction effects -- the capabilities may interfere (e.g., tool calls increase context length, degrading reasoning quality) or synergize (test feedback improves search pruning). Understanding $\beta$ theoretically is an open problem.
-
-### 5.3 Where the Field Is Heading
-
-The progression from Toolformer to ToT to SWE-bench sketches a roadmap for AI agent research:
-
-- **Multi-step agents** that combine tools, search, and self-evaluation into a unified reasoning loop, rather than treating each capability in isolation.
-- **End-to-end training** with reinforcement learning, replacing the current paradigm of separate prompting-based heuristics with learned policies and value functions.
-- **Compositional benchmarks** that test whether agents can combine multiple capabilities (reasoning + tool use + memory) rather than excelling at a single dimension.
-- **Theoretical understanding** of when and why search-based reasoning improves over single-path generation. Under what conditions does $V(s)$ provide a sufficiently accurate heuristic to justify the compute cost? What properties of the task determine whether ToT-style deliberation helps?
-
-The central mathematical insight connecting all three papers is that *language models are not just sequence predictors -- they are components of larger optimization processes*. Toolformer optimizes over tool choices by minimizing predictive loss. ToT optimizes over reasoning paths by maximizing a self-evaluation heuristic. SWE-bench measures whether these local optimizations compose into global problem-solving capability. Understanding the relationship between these optimization layers -- and the conditions under which they compose -- is the key open question in building capable AI agents.
+**Beyond Python and binary evaluation.** SWE-bench evaluates only Python repositories and uses a strict binary pass/fail criterion that provides no signal about partial progress. Extensions to other languages, ecosystems, and graded evaluation criteria would improve generalizability and diagnostic value.
 
 ---
 

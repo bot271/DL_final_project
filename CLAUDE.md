@@ -20,11 +20,11 @@ This is a deep learning course final project on AI Agents. The deliverable is a 
 
 ## Report Structure
 
-1. **Introduction** — LMs as single-path processes, three gaps, three papers
+1. **Introduction** — LMs as autoregressive generators; three papers presented independently
 2. **Toolformer** — Loss-based filtering: L^- - L^+ >= tau_f, scaling laws, links to expected improvement & curriculum learning
 3. **Tree of Thoughts** — Tree search (S, E, G, V), BFS/DFS, complexity, dual-process theory, links to beam search & value functions
 4. **SWE-bench** — Task formalization, 3-stage pipeline, combinatorial hardness, links to information bottleneck
-5. **Synthesis** — Unifying Agent = (M, A, S, Pi) framework, 4 open math challenges
+5. **Future Directions** — Per-paper open challenges: contextual bandit (Toolformer), RL-trained evaluators (ToT), mutual information retrieval (SWE-bench)
 
 Each section includes: SOTA updates (post-publication progress), limitation callouts, and connections to classic deep learning ideas.
 
